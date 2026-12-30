@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UMOJA DATING HUB — Kenya & Diaspora</title>
+  <style>
+    :root {
+      --bg: #071914;
+      --surface: #0d261f;
+      --surface-2: #13362c;
+      --green: #0b5d43;
+      --green-bright: #16a374;
+      --magic: #7c3aed;
+      --magic-2: #ec4899;
+      --gold: #f59e0b;
+      --text: #f3faf7;
+      --muted: #a7c4ba;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    .topbar {
+      background: linear-gradient(90deg, var(--magic), var(--green), var(--magic-2));
+      padding: 8px 16px; text-align: center; font-size: 13px; font-weight: 600;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      padding: 14px 24px; background: rgba(7, 25, 20, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.5px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--magic), var(--green-bright)); font-size: 18px;
+    }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, input {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 12px; border-radius: 8px; font-size: 14px; outline: none;
+    }
+    button {
+      border: none; border-radius: 8px; padding: 9px 14px; font-weight: 700; cursor: pointer; font-size: 14px;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--gold), #ea580c); color: #111; }
+    .btn-magic { background: linear-gradient(135deg, var(--magic), var(--magic-2)); color: #fff; }
+    .btn-green { background: var(--green-bright); color: #061510; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+    .hero {
+      max-width: 1120px; margin: 28px auto; padding: 36px 24px; border-radius: 20px;
+      background: radial-gradient(circle at top right, rgba(124, 58, 237, 0.35), transparent 55%),
+                  linear-gradient(135deg, var(--surface), #061611);
+      border: 1px solid var(--border); text-align: center;
+    }
+    .pill {
+      display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(22, 163, 116, 0.18); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.35);
+      margin-bottom: 14px;
+    }
+    h1 { font-size: clamp(28px, 5vw, 46px); line-height: 1.12; margin-bottom: 12px; }
+    .hero p { color: var(--muted); max-width: 680px; margin: 0 auto 22px; line-height: 1.6; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+    .container { max-width: 1120px; margin: 0 auto 48px; padding: 0 24px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .thumb {
+      height: 170px; display: grid; place-items: center; font-size: 42px; font-weight: 800;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(11, 93, 67, 0.7));
+      position: relative;
+    }
+    .blurred { filter: blur(7px); transform: scale(1.08); }
+    .badge {
+      position: absolute; top: 10px; left: 10px; padding: 4px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; background: rgba(0,0,0,0.65); color: #fde68a;
+    }
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .meta { color: var(--muted); font-size: 13px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none;
+      place-items: center; z-index: 50; padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: 100%; max-width: 460px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .plan-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .plan {
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer;
+      background: var(--surface-2);
+    }
+    .plan.active { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+    .status-box {
+      padding: 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border);
+      font-size: 13px; color: var(--muted); line-height: 1.5;
+    }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 80; max-width: 360px;
+      background: #06251c; color: #ecfdf5; border: 1px solid var(--green-bright);
+      padding: 12px 16px; border-radius: 12px; font-size: 14px; display: none;
+    }
+    .toast.show { display: block; }
+    .admin-panel {
+      margin-top: 28px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px; display: none;
+    }
+    .admin-panel.open { display: block; }
+  </style>
+</head>
+<body>
+  <div class="topbar">Welcome to UMOJA DATING HUB — Connecting Kenya &amp; the Diaspora via M-Pesa STK Push</div>
+
+  <header>
+    <div class="brand">
+      <div class="logo">U</div>
+      <div>
+        <div>UMOJA DATING HUB</div>
+        <div style="font-size:11px;color:var(--muted);">KENYA WIDE &amp; DIASPORA</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <select id="currencySelect" onchange="setCurrency(this.value)">
+        <option value="KES">KES</option>
+        <option value="USD">USD</option>
+        <option value="GBP">GBP</option>
+      </select>
+      <button class="btn-primary" onclick="openPayModal()">Unlock Pass</button>
+      <button class="btn-ghost" onclick="openAdminModal()">Admin Login</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="pill">KENYA • UK • USA • CANADA • MIDDLE EAST</div>
+    <h1>Find Real Love Across Kenya &amp; the Diaspora</h1>
+    <p>Browse verified Kenyan singles from Nairobi, Kisii, Mombasa, Kisumu, and diaspora hubs. Unlock full profiles and direct chat after M-Pesa confirmation.</p>
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="openPayModal()">Unlock Full Access</button>
+      <button class="btn-magic" onclick="showToast('Profile creation opens after pass activation.')">Create Free Profile</button>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="filters">
+      <div class="tabs">
+        <button class="btn-green" onclick="filterProfiles('all')">All Singles</button>
+        <button class="btn-ghost" onclick="filterProfiles('kenya')">Kenya Wide</button>
+        <button class="btn-ghost" onclick="filterProfiles('diaspora')">Diaspora</button>
+        <button class="btn-ghost" onclick="filterProfiles('vip')">VIP Only</button>
+      </div>
+      <div class="pill" id="accessBadge">Locked Preview (Paywall Active)</div>
+    </div>
+
+    <div class="grid" id="profilesGrid"></div>
+
+    <section class="admin-panel" id="adminPanel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3>Admin System Operator Dashboard</h3>
+        <button class="btn-ghost" onclick="logoutAdmin()">Sign Out</button>
+      </div>
+      <div class="status-box" id="adminStats">
+        Signed in as emmanuelochohi@gmail.com • Live payments are recorded in your callback backend/database (no fake balance is credited here).
+      </div>
+    </section>
+  </main>
+
+  <!-- Paywall Modal -->
+  <div class="modal-backdrop" id="payModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>Unlock Umoja Pass (M-Pesa)</h3>
+        <button class="btn-ghost" onclick="closePayModal()">✕</button>
+      </div>
+
+      <div class="plan-row">
+        <div class="plan active" id="plan-monthly" onclick="selectPlan('monthly')">
+          <div style="font-weight:800;">Monthly Pass</div>
+          <div class="meta" id="price-monthly">KES 250</div>
+        </div>
+        <div class="plan" id="plan-vip" onclick="selectPlan('vip')">
+          <div style="font-weight:800;">VIP Pass</div>
+          <div class="meta" id="price-vip">KES 700</div>
+        </div>
+      </div>
+
+      <label style="font-size:13px;color:var(--muted);">M-Pesa Phone Number (07... or 2547...)</label>
+      <input id="mpesaPhone" type="tel" placeholder="0712345678" />
+
+      <button class="btn-green" id="payBtn" onclick="processPayment()">Send M-Pesa STK Push</button>
+
+      <div class="status-box" id="paymentStatus">
+        Enter your M-Pesa number to receive a PIN prompt. Access unlocks only after Safaricom confirms payment.
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Modal -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>Admin Login</h3>
+        <button class="btn-ghost" onclick="closeAdminModal()">✕</button>
+      </div>
+      <input id="adminEmail" type="email" placeholder="Admin email" />
+      <input id="adminPass" type="password" placeholder="Password" />
+      <button class="btn-magic" onclick="loginAdmin()">Sign In</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = {
+      filter: "all",
+      currency: "KES",
+      selectedPlan: "monthly",
+      unlocked: false,
+      pricesKes: { monthly: 250, vip: 700 },
+      rates: { KES: 1, USD: 0.0077, GBP: 0.0061 },
+      profiles: [
+        { name: "Amina, 25", city: "Nairobi", region: "kenya", vip: true, verified: true, initials: "AM" },
+        { name: "Brian, 28", city: "Kisii", region: "kenya", vip: false, verified: true, initials: "BN" },
+        { name: "Wanjiku, 27", city: "London, UK", region: "diaspora", vip: true, verified: true, initials: "WN" },
+        { name: "Kevin, 30", city: "Dallas, USA", region: "diaspora", vip: false, verified: true, initials: "KV" }
+      ]
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 4500);
+    }
+
+    function formatPrice(kesAmount) {
+      const c = state.currency;
+      if (c === "KES") return `KES ${kesAmount}`;
+      const converted = (kesAmount * state.rates[c]).toFixed(2);
+      return `${c} ${converted}`;
+    }
+
+    function setCurrency(val) {
+      state.currency = val;
+      document.getElementById("price-monthly").textContent = formatPrice(state.pricesKes.monthly);
+      document.getElementById("price-vip").textContent = formatPrice(state.pricesKes.vip);
+    }
+
+    function selectPlan(plan) {
+      state.selectedPlan = plan;
+      document.getElementById("plan-monthly").classList.toggle("active", plan === "monthly");
+      document.getElementById("plan-vip").classList.toggle("active", plan === "vip");
+    }
+
+    function filterProfiles(f) {
+      state.filter = f;
+      renderProfiles();
+    }
+
+    function renderProfiles() {
+      const grid = document.getElementById("profilesGrid");
+      const list = state.profiles.filter(p => {
+        if (state.filter === "kenya") return p.region === "kenya";
+        if (state.filter === "diaspora") return p.region === "diaspora";
+        if (state.filter === "vip") return p.vip;
+        return true;
+      });
+
+      grid.innerHTML = list.map(p => `
+        <div class="card">
+          <div class="thumb">
+            <span class="${state.unlocked ? "" : "blurred"}">${p.initials}</span>
+            <span class="badge">${p.vip ? "★ VIP" : "✓ Verified"}</span>
+          </div>
+          <div class="card-body">
+            <strong>${p.name}</strong>
+            <div class="meta">${p.city}</div>
+            <button class="${state.unlocked ? "btn-green" : "btn-primary"}" onclick="${state.unlocked ? `showToast('Chatting with ${p.name}')` : "openPayModal()"}">
+              ${state.unlocked ? "Message Now" : "Pay to Unlock"}
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openPayModal() { document.getElementById("payModal").classList.add("open"); }
+    function closePayModal() { document.getElementById("payModal").classList.remove("open"); }
+    function openAdminModal() { document.getElementById("adminModal").classList.add("open"); }
+    function closeAdminModal() { document.getElementById("adminModal").classList.remove("open"); }
+
+    function loginAdmin() {
+      const email = document.getElementById("adminEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("adminPass").value;
+      if (email === "emmanuelochohi@gmail.com" && pass === "UmojaAdmin2026!") {
+        closeAdminModal();
+        document.getElementById("adminPanel").classList.add("open");
+        showToast("Admin dashboard unlocked.");
+      } else {
+        showToast("Invalid admin credentials.");
+      }
+    }
+
+    function logoutAdmin() {
+      document.getElementById("adminPanel").classList.remove("open");
+      showToast("Signed out.");
+    }
+
+    async function pollPaymentStatus(checkoutRequestId, attempts = 0) {
+      const statusEl = document.getElementById("paymentStatus");
+      if (attempts >= 12) {
+        statusEl.textContent = "Still waiting for M-Pesa confirmation. If you entered your PIN, refresh or check your receipt.";
+        return;
+      }
+      try {
+        const res = await fetch(`/.netlify/functions/callback?checkoutRequestId=${encodeURIComponent(checkoutRequestId)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.status === "PAID") {
+            state.unlocked = true;
+            document.getElementById("accessBadge").textContent = "Unlocked (Payment Confirmed)";
+            statusEl.textContent = `Payment confirmed! Receipt: ${data.receipt || "Verified"}`;
+            renderProfiles();
+            closePayModal();
+            showToast("M-Pesa payment confirmed. Profiles unlocked!");
+            return;
+          }
+          if (data.status === "FAILED") {
+            statusEl.textContent = `Payment not completed: ${data.reason || "Cancelled or timed out."}`;
+            return;
+          }
+        }
+      } catch (_) {}
+      setTimeout(() => pollPaymentStatus(checkoutRequestId, attempts + 1), 5000);
+    }
+
+    async function processPayment() {
+      const phone = document.getElementById("mpesaPhone").value.trim();
+      const statusEl = document.getElementById("paymentStatus");
+      const btn = document.getElementById("payBtn");
+
+      if (phone.length < 9) {
+        showToast("Please enter a valid M-Pesa phone number.");
+        return;
+      }
+
+      const amount = state.pricesKes[state.selectedPlan];
+      const planName = state.selectedPlan === "vip" ? "VIP Pass" : "Monthly Pass";
+
+      btn.disabled = true;
+      statusEl.textContent = "Sending M-Pesa STK Push to your phone...";
+      showToast("Sending M-Pesa prompt...");
+
+      try {
+        const res = await fetch("/.netlify/functions/stkpush", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone, amount, plan: planName })
+        });
+        const data = await res.json();
+
+        if (data.ResponseCode === "0" && data.CheckoutRequestID) {
+          statusEl.textContent = "Prompt sent! Enter your M-Pesa PIN on your phone. Waiting for Safaricom confirmation...";
+          showToast("Check your phone and enter your M-Pesa PIN.");
+          pollPaymentStatus(data.CheckoutRequestID);
+        } else {
+          const errMsg = data.errorMessage || data.ResponseDescription || data.error || "Try again";
+          statusEl.textContent = "STK Push failed: " + errMsg;
+          showToast("M-Pesa request failed: " + errMsg);
+        }
+      } catch (err) {
+        statusEl.textContent = "Network error reaching payment backend.";
+        showToast("Network error. Please try again.");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    setCurrency("KES");
+    renderProfiles();
+  </script>
+</body>
+</html>
