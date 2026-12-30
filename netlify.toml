@@ -1,3 +1,9 @@
 [build]
   publish = "."
   functions = "netlify/functions"
+
+[build.environment]
+  # MPESA_ENV only selects the Daraja environment. It is stored as a secret, but
+  # its value is an ordinary word that also appears in stkpush.js, which fails
+  # the build. Every other secret is still scanned.
+  SECRETS_SCAN_OMIT_KEYS = "MPESA_ENV"
